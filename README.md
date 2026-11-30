@@ -27,7 +27,13 @@ that directly. Keys: as in the faithful port's [README](https://github.com/kylof
 * **Sharp text**: menus, panel text, labels and the editor in a scalable font.
 * **Smooth motion** (`--smooth on|off`, default on): the game draws its 3D view about five times a second;
   the sharp view moves it on at every display frame, between the last two pictures (one picture late).
-* **Launcher** (`FS1 Enhanced.exe`): disk image, start location, line width, smooth motion, RGB, sound.
+* **Launcher** (`FS1 Enhanced.exe`): the disk image on its main page; under **Game settings** the start
+  location (Flight), line width, smooth motion and RGB (Graphics), sound (Sound), and Key bindings to change
+  the flight keys.
+* **Key bindings** (`--keys NAME=CODE,...`, written by the launcher): a bound key is sent to the game as the
+  action's own key, so the original code sees its original keys; e.g. `--keys gear=0x10` puts the landing gear on
+  Q (CODE is the PC keyboard's XT scancode, 0 = no key; names in `src/enhanced/keymap.c`). The keys change in
+  flight only (the start-up menus and the editor keep them); `--keys FRAME:KEY` entries still script key presses.
 * `--start N`: recall the game's user mode N (0-9) once the start-up menus are over (2 = the demo flight).
 * F11 cycles the sharp, composite and RGB monitors; `--classic`: the original picture and behaviour, as
   the faithful port v0.1.0.

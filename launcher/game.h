@@ -33,6 +33,7 @@ struct GameOptions {
     bool smooth = true; // false: --smooth off (the 3D view only moves when the game draws it)
     bool rgb = false;   // --rgb: start on the RGB monitor (F11 cycles sharp / composite / RGB)
     bool sound = true;  // false: SDL_AUDIO_DRIVER=dummy
+    wxString keys;      // --keys: the keys not on their defaults (keys::Argument)
 };
 
 // Starts the game. On failure returns false and says why in `error`.

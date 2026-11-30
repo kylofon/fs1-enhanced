@@ -12,7 +12,10 @@
  *   --frames N          quit after N frames (each frame is exactly 1/60 s of emulated time)
  *   --screenshot FILE   save the last frame as BMP on quit
  *   --keys LIST         scripted key presses, comma separated FRAME:KEY[*HOLD_FRAMES],
- *                       KEY is an SDL scancode name, e.g. "300:F2,400:Keypad 8*30"
+ *                       KEY is an SDL scancode name, e.g. "300:F2,400:Keypad 8*30"; ENH: entries
+ *                       NAME=CODE are key bindings (the launcher's Game settings > Key bindings,
+ *                       src/enhanced/keymap.c), e.g. "gear=0x10": the key with XT scancode CODE
+ *                       (0 = none) does action NAME in flight; scripted keys are never remapped
  *   --poke LIST         scripted writes to the game data segment (DS 0618), comma separated
  *                       FRAME:OFF=VAL[*FRAMES], hex OFF and VAL; VAL of 1-2 hex digits writes a
  *                       byte, 3-4 a word; *FRAMES repeats the write at the start of each frame,
@@ -54,6 +57,7 @@
 #include "enhanced/enhanced.h"   /* ENH: options */
 #include "enhanced/sharp.h"      /* ENH: sharp renderer */
 #include "enhanced/record.h"     /* ENH: --record */
+#include "enhanced/keymap.h"     /* ENH: key bindings */
 
 #define WINDOW_W 960
 #define WINDOW_H 720
@@ -318,8 +322,11 @@ static void parse_keys(App *app, const char *list)
     char *copy = SDL_strdup(list), *save = NULL;
     for (char *tok = SDL_strtok_r(copy, ",", &save); tok; tok = SDL_strtok_r(NULL, ",", &save)) {
         char *colon = SDL_strchr(tok, ':');
-        if (!colon)
+        if (!colon) {
+            if (SDL_strchr(tok, '=') && !keymap_bind(tok)) /* ENH: NAME=CODE, a key binding */
+                SDL_Log("--keys: bad key binding '%s'", tok);
             continue;
+        }
         if (app->key_count >= (int)SDL_arraysize(app->keys)) {
             SDL_Log("--keys: more than %d keys, the rest are ignored", (int)SDL_arraysize(app->keys));
             break;
@@ -708,6 +715,11 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
             pc_key_event(app->pc, numlock_sent);
             break;
         }
+        /* ENH: key bindings apply in flight (not in the start-up menus, before the timer is hooked, nor in
+         * the editor) and not to Ctrl+Alt+key (Ctrl+Alt+Del reboots) */
+        const uint8_t *ds = app->pc->cpu.mem + cpu_linear(GAME_DS, 0);
+        bool remap = (ds[GS_TIMER_HOOKED] | ds[GS_TIMER_HOOKED + 1]) != 0 && !(ds[GS_EDITOR_ACTIVE] & 1)
+                     && !((event->key.mod & SDL_KMOD_CTRL) && (event->key.mod & SDL_KMOD_ALT));
         if ((event->key.mod & SDL_KMOD_LSHIFT) && !event->key.repeat
             && is_view_key(xt_scancode(event->key.scancode))
             && !cpu_read8(&app->pc->cpu, cpu_linear(GAME_DS, GS_RADAR_VIEW))) {
@@ -715,17 +727,24 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event)
              * (choose the view direction). Tap Scroll Lock first, then send the key. */
             pc_key_event(app->pc, 0x46);
             pc_key_event(app->pc, 0x46 | 0x80);
+            remap = false; /* ENH: the keypad key itself picks the direction */
         }
-        if (xt_scancode(event->key.scancode))
-            pc_key_event(app->pc, xt_scancode(event->key.scancode)); /* repeats = typematic */
+        if (xt_scancode(event->key.scancode)) {
+            uint8_t sc = keymap_down(xt_scancode(event->key.scancode), remap); /* ENH: key bindings */
+            if (sc)
+                pc_key_event(app->pc, sc); /* repeats = typematic */
+        }
         break;
     case SDL_EVENT_KEY_UP:
         if (event->key.scancode == SDL_SCANCODE_NUMLOCKCLEAR) {
             pc_key_event(app->pc, numlock_sent | 0x80);
             break;
         }
-        if (xt_scancode(event->key.scancode))
-            pc_key_event(app->pc, xt_scancode(event->key.scancode) | 0x80);
+        if (xt_scancode(event->key.scancode)) {
+            uint8_t sc = keymap_up(xt_scancode(event->key.scancode)); /* ENH: key bindings */
+            if (sc)
+                pc_key_event(app->pc, sc | 0x80);
+        }
         break;
     default:
         break;

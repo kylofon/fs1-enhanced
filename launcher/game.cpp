@@ -88,6 +88,10 @@ bool LaunchGame(const GameOptions& o, wxString& error) {
         args.push_back("--start");
         args.push_back(wxString::Format("%d", o.startMode));
     }
+    if (!o.keys.empty()) {
+        args.push_back("--keys");
+        args.push_back(o.keys);
+    }
     if (!o.disk.empty()) args.push_back(o.disk);
 
     std::vector<std::wstring> wide;

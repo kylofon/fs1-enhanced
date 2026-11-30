@@ -42,6 +42,8 @@ Copied here: `docs/symbols.txt`, `docs/PROGRAM_MAP.md`, `docs/SCENERY_FORMAT.md`
 ## Input and sound
 - Keys go through the original's int9 path as PC scan codes; `main.c` maps SDL keys (keypad stand-ins:
   arrows, Home/End/PgUp/PgDn, Ins/Del). `--keys`, `--type` and `--poke` script sessions.
+- Key bindings (`--keys NAME=CODE`, `src/enhanced/keymap.c`) change host keys into the game's own scancodes in
+  `main.c` before `pc_key_event`, in flight only; scripted keys never pass through them.
 - Sound: the PC speaker tones and engine note generated from the game's sound model (`sound.c`).
 
 ## Verification (the faithful gate)

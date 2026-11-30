@@ -26,6 +26,7 @@ add_executable(fs1launcher WIN32
     app.cpp
     game.cpp
     icon.cpp
+    keys.cpp
     launcher.cpp
     settings.cpp
 )

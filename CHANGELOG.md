@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 - 2026-11-30
+
+- Key bindings: the launcher's Game settings > Key bindings changes the flight keys (elevator, ailerons, rudder, trim,
+  brakes, gear, slew, throttle, flaps, carburettor heat, lights, instruments and radios, war mode guns / bomb /
+  status, pause, restart). They are kept in `settings.ini` and handed to the game as `--keys NAME=CODE,...`;
+  the game sends a bound key as the action's own key, so the original code sees its original keys. The
+  start-up menus and the editor keep the keys as they are; without bindings (or with `--classic`) the keys
+  are as before.
+- Launcher: the window shows only the game files and Play; Flight, Graphics, Sound and Key bindings are pages
+  under the Game settings menu, each with Apply and Cancel, and every page keeps the window's width.
+
 ## 0.1.0 - 2026-10-27
 
 First release, built on the faithful port v0.1.0. The simulation is unchanged; `--classic` plays exactly as
